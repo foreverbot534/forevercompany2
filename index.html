@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forever Bot - A Supremacia V6.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- BIBLIOTECA EMAILJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <!-- TONE.JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-purple: #bc13fe;
+            --neon-green: #00ff00;
+            --neon-red: #ff0055;
+            --bg-dark: #050508;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .brand, .cmd-font, .modal-title {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* --- ANIMAÇÃO DE TEXTO FUTURISTA (V7) --- */
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            background-color: rgba(0, 0, 0, 0.8);
+            border-top: 1px solid var(--neon-purple);
+            border-bottom: 1px solid var(--neon-purple);
+            padding: 10px 0;
+            position: relative;
+            z-index: 40;
+            white-space: nowrap;
+        }
+
+        .ticker {
+            display: inline-block;
+            animation: marquee 25s linear infinite;
+        }
+
+        .ticker-item {
+            display: inline-block;
+            padding: 0 4rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            /* Animação Combinada: Piscar Cor + Pular */
+            animation: neonPulse 1s infinite alternate, jumpText 0.5s infinite alternate;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        @keyframes neonPulse {
+            0% { color: var(--neon-cyan); text-shadow: 0 0 5px var(--neon-cyan); }
+            100% { color: var(--neon-purple); text-shadow: 0 0 20px var(--neon-purple), 0 0 40px var(--neon-red); }
+        }
+
+        @keyframes jumpText {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-3px); }
+        }
+
+        /* --- FUNDO CYBERPUNK --- */
+        .cyber-grid {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(188, 19, 254, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: -2;
+            top: 0; left: 0;
+        }
+
+        .glow-spot {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.08) 0%, rgba(0,0,0,0) 70%);
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            pointer-events: none;
+            animation: pulseGlow 10s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        /* Botão Principal */
+        .btn-neon {
+            background: transparent;
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+        }
+
+        .btn-neon::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-neon:hover {
+            background: var(--neon-cyan);
+            color: black;
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        .btn-neon:hover::before {
+            left: 100%;
+        }
+        
+        /* Botão Quina (Roxo) */
+        .btn-quina {
+            border-color: var(--neon-purple);
+            color: var(--neon-purple);
+        }
+        .btn-quina:hover {
+            background: var(--neon-purple);
+            box-shadow: 0 0 20px var(--neon-purple);
+            color: white;
+        }
+
+        /* Footer Animado (Levitação e Cor) */
+        @keyframes floatColor {
+            0% { transform: translateY(0px); color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); }
+            50% { transform: translateY(-15px); color: var(--neon-purple); text-shadow: 0 0 20px var(--neon-purple); }
+            100% { transform: translateY(0px); color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green); }
+        }
+
+        .footer-brand {
+            animation: floatColor 4s ease-in-out infinite;
+        }
+
+        /* Cartões de Comandos */
+        .cmd-card {
+            background: var(--glass);
+            border-left: 2px solid var(--neon-purple);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .cmd-card:hover {
+            border-left-color: var(--neon-cyan);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .cmd-title {
+            color: var(--neon-purple);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .cmd-list span {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 8px;
+            margin: 2px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #ccc;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.2s;
+            cursor: default;
+        }
+        
+        .cmd-list span:hover {
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+            background: rgba(0, 255, 0, 0.1);
+            transform: scale(1.05);
+        }
+
+        /* Animação de Entrada */
+        .fade-in-up {
+            animation: fadeInUp 0.5s forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ATTP Cards */
+        .attp-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(180deg, rgba(20, 20, 30, 0.8) 0%, rgba(10, 10, 15, 0.9) 100%);
+            transition: all 0.3s ease;
+        }
+        .attp-card:hover {
+            border-color: white;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Botão de Som Pulsante quando OFF */
+        .sound-off-pulse {
+            animation: pulseRed 2s infinite;
+        }
+        @keyframes pulseRed {
+            0% { text-shadow: 0 0 0px var(--neon-red); }
+            50% { text-shadow: 0 0 10px var(--neon-red); }
+            100% { text-shadow: 0 0 0px var(--neon-red); }
+        }
+
+        /* --- ESTILOS DO MODAL (FORMULÁRIO E QUINA) --- */
+        #formModal, #quinaModal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .cyber-input {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            color: var(--neon-cyan);
+            font-family: 'Courier New', monospace;
+            transition: 0.3s;
+        }
+        
+        .cyber-input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green);
+            animation: scan 1.5s infinite linear;
+            display: none; 
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-20px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(200px); opacity: 0; }
+        }
+
+        /* --- ESTILOS DAS BOLAS DA QUINA --- */
+        .quina-ball {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #a45eff, #4b0082);
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px var(--neon-purple);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            text-shadow: 0 2px 2px rgba(0,0,0,0.5);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+            transform: scale(0);
+        }
+
+        @keyframes popIn {
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .game-row {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 50px;
+            border: 1px solid rgba(188, 19, 254, 0.2);
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Áudio de Fundo -->
+    <audio id="bgMusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/03/24/audio_c8c8a73467.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- FUNDO -->
+    <div class="cyber-grid"></div>
+    <div class="glow-spot"></div>
+
+    <!-- BARRA DE ANÚNCIO V7.0 (PISCANDO, PULANDO E SCROLLANDO) -->
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <span class="ticker-item">🚀 FOREVER BOT V7.0 EM DESENVOLVIMENTO...</span>
+            <span class="ticker-item">⚠️ PROJETO TITÂNIO: LANÇAMENTO PREVISTO ATÉ 2027</span>
+            <span class="ticker-item">🔥 A REVOLUÇÃO NÃO PARA!</span>
+            <span class="ticker-item">🚀 FOREVER BOT V7.0 EM DESENVOLVIMENTO...</span>
+        </div>
+    </div>
+
+    <!-- MODAL DE FORMULÁRIO (EMAIL) -->
+    <div id="formModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md opacity-0 invisible">
+        <div class="bg-gray-900 border border-cyan-500 p-8 rounded-2xl w-full max-w-md relative shadow-[0_0_50px_rgba(0,255,255,0.1)] transform scale-95 transition-all duration-300" id="modalContent">
+            <button onclick="closeModal('formModal', 'modalContent')" class="absolute top-4 right-4 text-gray-500 hover:text-white interactive-card"><i data-lucide="x"></i></button>
+            <div class="text-center mb-8">
+                <h3 class="text-2xl font-bold text-white modal-title tracking-widest">REQUISIÇÃO DE <span class="text-cyan-400">ACESSO</span></h3>
+                <div class="h-1 w-24 bg-gradient-to-r from-transparent via-purple-500 to-transparent mx-auto mt-2"></div>
+            </div>
+            <form id="groupForm" class="space-y-5">
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-gray-400 mb-2">Link do Grupo</label>
+                    <input type="url" id="groupLink" required placeholder="https://chat.whatsapp.com/..." class="cyber-input w-full py-3 px-4 rounded focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-gray-400 mb-2">Seu Telefone</label>
+                    <input type="tel" id="userPhone" required placeholder="+55 (XX) 9XXXX-XXXX" class="cyber-input w-full py-3 px-4 rounded focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-gray-400 mb-2">Seu Email</label>
+                    <input type="email" id="userEmail" required placeholder="seu@email.com" class="cyber-input w-full py-3 px-4 rounded focus:border-cyan-500">
+                </div>
+                <button type="submit" id="submitBtn" class="btn-neon w-full py-4 rounded font-bold mt-6 interactive-card relative group">
+                    <span class="relative z-10 group-hover:text-black">ENVIAR SOLICITAÇÃO</span>
+                </button>
+            </form>
+            <div id="successMessage" class="hidden text-center py-10">
+                <div class="relative w-20 h-20 mx-auto mb-6">
+                    <div class="absolute inset-0 border-4 border-green-500 rounded-full animate-ping opacity-20"></div>
+                    <div class="absolute inset-0 border-4 border-green-500 rounded-full flex items-center justify-center"><i data-lucide="check" class="w-10 h-10 text-green-400"></i></div>
+                </div>
+                <h4 class="text-xl font-bold text-white mb-2">DADOS RECEBIDOS</h4>
+                <p class="text-gray-400 text-sm">Sua solicitação foi enviada para análise.</p>
+                <div class="mt-6 p-4 bg-green-900/20 border border-green-500/30 rounded text-green-400 text-sm font-mono animate-pulse">> STATUS: AGUARDANDO RETORNO...</div>
+                <div class="scan-line block mt-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE LOTERIA (QUINA) -->
+    <div id="quinaModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md opacity-0 invisible">
+        <div class="bg-gray-900 border border-purple-500 p-8 rounded-2xl w-full max-w-2xl relative shadow-[0_0_50px_rgba(188,19,254,0.15)] transform scale-95 transition-all duration-300 overflow-hidden" id="quinaContent">
+            
+            <button onclick="closeModal('quinaModal', 'quinaContent')" class="absolute top-4 right-4 text-gray-500 hover:text-white interactive-card"><i data-lucide="x"></i></button>
+
+            <div class="text-center mb-6">
+                <h3 class="text-3xl font-bold text-white modal-title tracking-widest flex items-center justify-center gap-3">
+                    <span class="text-purple-500 text-4xl">☘️</span> GERADOR <span class="text-purple-400">QUINA</span>
+                </h3>
+                <p class="text-gray-400 text-sm mt-3 leading-relaxed border-b border-gray-800 pb-4">
+                    Utilize nosso algoritmo exclusivo de <strong>Entropia Digital</strong> para gerar combinações otimizadas.
+                    <br><span class="text-xs text-purple-400">Aumente suas probabilidades com a tecnologia Forever V6.</span>
+                </p>
+            </div>
+
+            <!-- Controles -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="bg-black/40 p-4 rounded border border-gray-700">
+                    <label class="block text-purple-300 text-sm font-bold mb-2">JOGOS (1-10)</label>
+                    <input type="range" id="quinaGames" min="1" max="10" value="1" class="w-full accent-purple-500" oninput="document.getElementById('gameCountVal').innerText = this.value">
+                    <div class="text-right text-white font-mono text-xl mt-1" id="gameCountVal">1</div>
+                </div>
+                <div class="bg-black/40 p-4 rounded border border-gray-700">
+                    <label class="block text-purple-300 text-sm font-bold mb-2">NÚMEROS (5-15)</label>
+                    <input type="range" id="quinaNumbers" min="5" max="15" value="5" class="w-full accent-purple-500" oninput="document.getElementById('numCountVal').innerText = this.value">
+                    <div class="text-right text-white font-mono text-xl mt-1" id="numCountVal">5</div>
+                </div>
+            </div>
+
+            <button onclick="generateQuina()" class="btn-neon btn-quina w-full py-4 rounded font-bold interactive-card relative group mb-6">
+                <span class="relative z-10">GERAR PALPITES</span>
+            </button>
+
+            <!-- Área de Resultado -->
+            <div id="quinaResults" class="max-h-60 overflow-y-auto pr-2 space-y-3">
+                <!-- Bolas geradas aparecerão aqui -->
+                <div class="text-center text-gray-600 italic mt-10">Configure e clique em gerar...</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Navegação -->
+    <nav class="container mx-auto px-6 py-6 flex flex-wrap justify-between items-center relative z-10 gap-4">
+        <div class="brand text-3xl font-bold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 hover:scale-105 transition cursor-default">
+            FOREVER<span class="text-white text-xl align-top">V6</span>
+        </div>
+        <div class="hidden md:flex space-x-8 text-lg font-medium">
+            <a href="#revolution" class="hover:text-cyan-400 transition hover:shadow-cyan-glow nav-item">Inovação</a>
+            <a href="#commands" class="hover:text-purple-400 transition nav-item">Comandos</a>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <!-- NOVO BOTÃO GERADOR QUINA -->
+            <button onclick="openModal('quinaModal', 'quinaContent')" class="btn-neon btn-quina px-4 py-2 rounded text-sm font-bold flex items-center gap-2 interactive-card">
+                <i data-lucide="clover"></i> GERADOR QUINA
+            </button>
+
+            <!-- Botão de Som -->
+            <button id="soundToggle" class="border border-gray-600 text-gray-400 p-2 rounded hover:text-white hover:border-white transition sound-off-pulse" title="Ligar/Desligar Som">
+                <i data-lucide="volume-x" id="soundIcon"></i>
+            </button>
+
+            <!-- Link do WhatsApp -->
+            <a href="https://wa.me/557791201314" target="_blank" class="btn-neon px-6 py-2 rounded font-bold transition flex items-center gap-2 nav-item">
+                <i data-lucide="message-circle"></i> Suporte
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="container mx-auto px-6 py-24 text-center relative z-10">
+        <div class="inline-block px-4 py-1 mb-6 text-sm font-bold tracking-widest text-green-400 uppercase bg-green-900/20 rounded border border-green-500/30 animate-pulse">
+            Sistema Operacional 100% Estável
+        </div>
+        <h1 class="text-6xl md:text-8xl font-black mb-6 leading-tight text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">
+            A REVOLUÇÃO <br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500">FOREVER 6.0</span>
+        </h1>
+        <p class="text-gray-300 text-xl mb-10 max-w-2xl mx-auto font-light">
+            Não é apenas um bot. É uma suite completa de administração, entretenimento e design para o seu grupo. Livre de bugs. Livre de limites.
+        </p>
+        <div class="flex flex-col md:flex-row gap-6 justify-center">
+            <!-- BOTÃO ADICIONAR AO GRUPO -->
+            <button onclick="openModal('formModal', 'modalContent')" class="btn-neon px-10 py-4 rounded font-bold text-lg bg-cyan-500/10 nav-item flex items-center justify-center gap-2">
+                <i data-lucide="plus-circle"></i> ADICIONAR AO GRUPO
+            </button>
+        </div>
+    </header>
+
+    <!-- Seção Revolução V6 (ATTP Showcase) -->
+    <section id="revolution" class="container mx-auto px-6 py-20 relative z-10">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">MAKER STUDIO <span class="text-purple-500">V6</span></h2>
+            <p class="text-gray-400 text-lg">Tecnologia exclusiva de renderização de figurinhas animadas.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <!-- ATTP 2 -->
+            <div class="attp-card p-1 rounded-xl group hover:scale-105 transition duration-500 interactive-card">
+                <div class="bg-black/50 p-8 rounded-lg h-full border-t-4 border-cyan-500">
+                    <div class="text-cyan-400 text-5xl mb-4 font-black">02</div>
+                    <h3 class="text-2xl font-bold text-white mb-2 group-hover:text-cyan-400 transition">!attp2</h3>
+                    <div class="h-1 w-12 bg-cyan-500 mb-4"></div>
+                    <p class="text-gray-300 mb-4">O clássico reinventado. Animação de <strong>Arco-íris Cíclico</strong> com efeito strobe (pisca-pisca).</p>
+                    <ul class="text-sm text-gray-500 space-y-1">
+                        <li>• Renderização FFmpeg</li>
+                        <li>• Alta definição</li>
+                        <li>• Loop Perfeito</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ATTP 3 -->
+            <div class="attp-card p-1 rounded-xl group hover:scale-105 transition duration-500 interactive-card">
+                <div class="bg-black/50 p-8 rounded-lg h-full border-t-4 border-purple-500">
+                    <div class="text-purple-400 text-5xl mb-4 font-black">03</div>
+                    <h3 class="text-2xl font-bold text-white mb-2 group-hover:text-purple-400 transition">!attp3</h3>
+                    <div class="h-1 w-12 bg-purple-500 mb-4"></div>
+                    <p class="text-gray-300 mb-4">Elegância moderna. Efeito <strong>Néon Pulsante</strong> com simulação de batimento cardíaco (Zoom in/out suave).</p>
+                    <ul class="text-sm text-gray-500 space-y-1">
+                        <li>• Estética Cyberpunk</li>
+                        <li>• Glow Ciano Fixo</li>
+                        <li>• Movimento Fluido</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ATTP 4 -->
+            <div class="attp-card p-1 rounded-xl group hover:scale-105 transition duration-500 interactive-card">
+                <div class="bg-black/50 p-8 rounded-lg h-full border-t-4 border-yellow-500">
+                    <div class="text-yellow-400 text-5xl mb-4 font-black">04</div>
+                    <h3 class="text-2xl font-bold text-white mb-2 group-hover:text-yellow-400 transition">!attp4</h3>
+                    <div class="h-1 w-12 bg-yellow-500 mb-4"></div>
+                    <p class="text-gray-300 mb-4">O auge do luxo. Efeito <strong>Cromado Líquido / Fogo</strong>. Cores douradas que vibram verticalmente.</p>
+                    <ul class="text-sm text-gray-500 space-y-1">
+                        <li>• Textura Metálica</li>
+                        <li>• Distorção de Calor</li>
+                        <li>• Exclusivo Forever V6</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comandos Section -->
+    <section id="commands" class="container mx-auto px-6 py-20 border-t border-gray-800 bg-black/40 backdrop-blur-sm relative z-10">
+        <div class="text-center mb-12">
+            <div class="inline-block p-2 border border-green-500/30 rounded-full mb-4">
+                <i data-lucide="terminal" class="text-green-400 w-6 h-6"></i>
+            </div>
+            <h2 class="text-3xl md:text-4xl font-bold text-white">TERMINAL DE <span class="text-green-400">ADMINISTRAÇÃO</span></h2>
+            <p class="text-gray-500 mt-2">Acesso ao núcleo de controle do grupo.</p>
+        </div>
+
+        <!-- Grid de Comandos -->
+        <div id="cmd-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Conteúdo injetado via Script -->
+        </div>
+
+        <div class="mt-16 text-center">
+            <p class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 animate-pulse">
+                TEM MUITO MAIS COMANDOS, VENHAM CONFERIR!
+            </p>
+            <p class="text-gray-500 text-sm mt-2">Jogos, Economia, RPG e Utilitários esperam por você.</p>
+        </div>
+    </section>
+
+    <!-- Footer Futurista -->
+    <footer class="container mx-auto px-6 py-20 text-center relative z-20">
+        <div class="footer-brand text-5xl md:text-7xl font-black tracking-widest cursor-default select-none">
+            FOREVER BOT
+        </div>
+        <div class="mt-8 text-gray-600 text-sm font-mono">
+            SISTEMA REINICIALIZADO /// STATUS: ONLINE /// V6.0.1
+        </div>
+        <div class="mt-2 text-gray-700 text-xs">
+            © 2025 DEV FOREVER. TODOS OS DIREITOS RESERVADOS.
+        </div>
+    </footer>
+
+    <!-- Script Principal -->
+    <script>
+        lucide.createIcons();
+
+        // ---------------------------------------------
+        // CONFIGURAÇÃO DO EMAILJS
+        // ---------------------------------------------
+        const EMAILJS_PUBLIC_KEY = "99pRXnrazWzv6FsQB"; 
+        const EMAILJS_SERVICE_ID = "service_j73100a"; 
+        const EMAILJS_TEMPLATE_ID = "template_g5dsz75"; 
+
+        (function() {
+            if(window.emailjs) emailjs.init(EMAILJS_PUBLIC_KEY);
+        })();
+
+        // --- SISTEMA DE MODAIS (GENÉRICO) ---
+        function openModal(modalId, contentId) {
+            playClickSound();
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(contentId);
+            modal.classList.remove('opacity-0', 'invisible');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+
+        function closeModal(modalId, contentId) {
+            playClickSound();
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(contentId);
+            modal.classList.add('opacity-0', 'invisible');
+            content.classList.add('scale-95');
+            content.classList.remove('scale-100');
+            
+            // Resetar formulários se for o caso
+            if(modalId === 'formModal') {
+                setTimeout(() => {
+                    document.getElementById('groupForm').classList.remove('hidden');
+                    document.getElementById('successMessage').classList.add('hidden');
+                    document.getElementById('groupForm').reset();
+                    document.getElementById('submitBtn').innerHTML = '<span class="relative z-10 group-hover:text-black">ENVIAR SOLICITAÇÃO</span>';
+                    document.getElementById('submitBtn').disabled = false;
+                }, 300);
+            }
+        }
+
+        // Fechar ao clicar fora
+        window.addEventListener('click', (e) => {
+            if (e.target.id === 'formModal') closeModal('formModal', 'modalContent');
+            if (e.target.id === 'quinaModal') closeModal('quinaModal', 'quinaContent');
+        });
+
+        // --- LÓGICA DO GERADOR QUINA (COM SOM ESPECIAL) ---
+        let quinaSynth;
+
+        function playQuinaSound() {
+            if (!soundEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            if (!quinaSynth) {
+                quinaSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.05, decay: 0.1, sustain: 0.1, release: 1 }
+                }).toDestination();
+                quinaSynth.volume.value = -5; // Ajuste de volume
+            }
+
+            // Toca um arpejo "Mágico/Vencedor"
+            const now = Tone.now();
+            quinaSynth.triggerAttackRelease(["C5", "E5", "G5", "B5"], "8n", now);
+            quinaSynth.triggerAttackRelease(["E5", "G5", "B5", "D6"], "8n", now + 0.1);
+            quinaSynth.triggerAttackRelease(["G5", "B5", "D6", "F#6"], "4n", now + 0.2);
+        }
+
+        function generateQuina() {
+            playQuinaSound(); // Toca o som exclusivo
+            
+            const games = parseInt(document.getElementById('quinaGames').value);
+            const numbersPerGame = parseInt(document.getElementById('quinaNumbers').value);
+            const resultsContainer = document.getElementById('quinaResults');
+            
+            resultsContainer.innerHTML = ''; // Limpa
+
+            for(let i = 0; i < games; i++) {
+                // Gera números únicos
+                let nums = new Set();
+                while(nums.size < numbersPerGame) {
+                    nums.add(Math.floor(Math.random() * 80) + 1);
+                }
+                // Ordena
+                let sortedNums = Array.from(nums).sort((a, b) => a - b);
+                
+                // Cria HTML
+                const row = document.createElement('div');
+                row.className = 'game-row';
+                row.style.animationDelay = `${i * 0.1}s`;
+                
+                sortedNums.forEach((n, idx) => {
+                    const ball = document.createElement('div');
+                    ball.className = 'quina-ball';
+                    ball.innerText = n < 10 ? '0' + n : n;
+                    ball.style.animationDelay = `${(i * 0.1) + (idx * 0.05)}s`;
+                    row.appendChild(ball);
+                });
+                
+                resultsContainer.appendChild(row);
+            }
+        }
+
+        // --- FORMULÁRIO EMAIL ---
+        document.getElementById('groupForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            playClickSound();
+
+            if (!window.emailjs) { alert("Erro: Biblioteca de email não carregada."); return; }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span class="relative z-10">ENVIANDO DADOS...</span>';
+            submitBtn.disabled = true;
+
+            const params = {
+                link: document.getElementById('groupLink').value,
+                phone: document.getElementById('userPhone').value,
+                email: document.getElementById('userEmail').value,
+                to_email: 'foreverbot534@gmail.com' 
+            };
+
+            emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params)
+                .then(function(response) {
+                    document.getElementById('groupForm').classList.add('hidden');
+                    document.getElementById('successMessage').classList.remove('hidden');
+                }, function(error) {
+                    alert("Erro ao enviar email.");
+                    submitBtn.innerHTML = originalBtnText;
+                    submitBtn.disabled = false;
+                });
+        });
+
+        // --- SISTEMA DE ÁUDIO ---
+        const bgMusic = document.getElementById('bgMusic');
+        const soundBtn = document.getElementById('soundToggle');
+        const soundIcon = document.getElementById('soundIcon');
+        let soundEnabled = false;
+
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playClickSound() {
+            if (!soundEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playHoverSound() {
+            if (!soundEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'triangle';
+            oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.05);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.05);
+        }
+
+        bgMusic.volume = 0.3; 
+
+        soundBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                bgMusic.play().catch(e => console.log("Interação necessária"));
+                soundIcon.setAttribute('data-lucide', 'volume-2');
+                soundBtn.classList.remove('sound-off-pulse', 'text-gray-400', 'border-gray-600');
+                soundBtn.classList.add('text-cyan-400', 'border-cyan-400', 'shadow-[0_0_15px_rgba(0,255,255,0.5)]');
+                playClickSound();
+            } else {
+                bgMusic.pause();
+                soundIcon.setAttribute('data-lucide', 'volume-x');
+                soundBtn.classList.add('sound-off-pulse', 'text-gray-400', 'border-gray-600');
+                soundBtn.classList.remove('text-cyan-400', 'border-cyan-400', 'shadow-[0_0_15px_rgba(0,255,255,0.5)]');
+            }
+            lucide.createIcons();
+        });
+
+        const interactiveElements = document.querySelectorAll('a, button, .interactive-card, .nav-item');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', playHoverSound);
+            el.addEventListener('click', playClickSound);
+        });
+
+        // --- GERAÇÃO DE CONTEÚDO (COMANDOS) ---
+        const commandGroups = [
+            {
+                title: "🛡️ ADMINISTRAÇÃO",
+                cmds: ["ban", "promover", "rebaixar", "mute", "desmute", "adv", "rmadv", "listadv", "blockuser", "unblockuser", "listblocksgp", "addblacklist", "delblacklist", "listblacklist", "limparrank", "resetrank"]
+            },
+            {
+                title: "⚙️ GESTÃO",
+                cmds: ["setwelcome", "setbye", "del", "limpar", "banghost", "hidetag", "marcar", "tagall", "sorteio", "linkgp", "grupo A/F", "closegp", "opengp", "setname", "setdesc", "addregra", "limitmessage"]
+            },
+            {
+                title: "🔒 SEGURANÇA & FILTROS",
+                cmds: ["antivideo2 🎥🚫", "antiimg2 🚫", "antipalavrao 🤬", "antiporno2 🔞", "antilinkgp", "antilinkhard", "antiflood", "antifake", "antipt", "antidoc", "antiloc", "antifig", "antibtn"]
+            },
+            {
+                title: "👮 MODERADORES",
+                cmds: ["addmod", "delmod", "listmods", "grantmodcmd", "revokemodcmd", "listmodcmds"]
+            },
+            {
+                title: "🤝 PARCERIAS",
+                cmds: ["parcerias", "addparceria", "delparceria"]
+            },
+            {
+                title: "☢️ ANTI-NUKE",
+                cmds: ["antinuke", "donogp", "rmdonogp", "donosgp"]
+            },
+            {
+                title: "🤖 AUTOMAÇÃO",
+                cmds: ["addautoadm", "addautoadmidia", "listautoadm", "delautoadm", "autorespostas", "autorepo"]
+            },
+            {
+                title: "🔧 CONFIGURAÇÃO",
+                cmds: ["soadm", "bemvindo", "saida", "modobn", "modonsfw", "modoparceria", "modogold", "modolite", "autodl", "assistente", "autosticker"]
+            },
+            {
+                title: "📸 MÍDIA DO GRUPO",
+                cmds: ["legendasaiu", "legendabv", "fotobv", "rmfotobv", "fotosaiu", "rmfotosaiu", "setprefix"]
+            }
+        ];
+
+        const grid = document.getElementById('cmd-grid');
+
+        commandGroups.forEach((group, index) => {
+            const card = document.createElement('div');
+            card.className = 'cmd-card p-6 rounded-lg fade-in-up interactive-card';
+            card.style.animationDelay = `${index * 0.1}s`;
+
+            const cmdSpans = group.cmds.map(cmd => `<span>${cmd}</span>`).join('');
+
+            card.innerHTML = `
+                <div class="cmd-title flex items-center gap-2">
+                    ${group.title}
+                </div>
+                <div class="cmd-list leading-loose">
+                    ${cmdSpans}
+                </div>
+            `;
+            
+            card.addEventListener('mouseenter', playHoverSound);
+            grid.appendChild(card);
+        });
+
+    </script>
+</body>
+</html>
